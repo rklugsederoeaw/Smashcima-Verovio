@@ -2,6 +2,10 @@
 
 This is a fork of [Smashcima](https://github.com/OMR-Research/Smashcima). It adds two bug fixes and an experimental renderer in which Verovio does the engraving and the result is drawn with cut-outs of real handwriting.
 
+![One system of a song with piano accompaniment, drawn by the prototype in a historical hand on synthetic paper](docs/assets/openscore_lc4945807_p01_s01.jpg)
+
+*Example output: one system from the OpenScore Lieder Corpus, engraved by Verovio and drawn in a historical hand. The symbols are cut-outs from handwritten pages of UFAL.OmniOMR; this image is therefore licensed under CC BY-NC-SA 4.0, not under Apache 2.0.*
+
 ## Main project and thanks
 
 Smashcima synthesizes images of handwritten music as training data for optical music recognition (OMR). What the project does, how to install it and how it is built is described in the main project:
@@ -93,4 +97,4 @@ The repository contains no paths to datasets. Copy `prototype/pfade_beispiel.jso
 
 ## License and data
 
-The code is licensed under Apache 2.0 like the main project (`LICENSE`). Datasets, scans and the templates cut from them are not included; the licenses of the respective sources apply to them. UFAL.OmniOMR is licensed under CC BY-NC-SA 4.0.
+The code is licensed under Apache 2.0 like the main project (`LICENSE`). Datasets, scans and the templates cut from them are not included; the licenses of the respective sources apply to them. UFAL.OmniOMR is licensed under CC BY-NC-SA 4.0, and so is the example image at the top of this page, which contains cut-outs from it.
