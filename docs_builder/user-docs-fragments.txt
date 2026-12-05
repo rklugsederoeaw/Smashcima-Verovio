@@ -1,0 +1,11 @@
+# This file defines the order of markdown fragments in the final docs PDF
+# Specifically, this file describes the structure of the USER documentation.
+
+docs_builder/cover-page.md
+docs_builder/toc-user-docs.md
+docs_builder/introduction.md
+
+docs/tutorials/1-producing-music-notation-images.md
+docs/tutorials/2-changing-background-texture.md
+docs/tutorials/3-using-custom-glyphs.md
+docs/tutorials/4-postprocessing.md

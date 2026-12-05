@@ -1,0 +1,19 @@
+# Öffentlich ist in diesem Ordner nur, was unten ausdrücklich freigegeben ist.
+# Alles andere bleibt lokal: Übergaben und Befunde, Messungen, Skripte für Cluster und
+# andere Projekte, Vorlagen und Ergebnisse (out/, rund 1 GB, Ausschnitte aus Handschriften).
+/*
+!/.gitignore
+!/verovio_handwriting.py
+!/varianz_messen.py
+!/zeichensatz_omniomr.py
+!/worte.py
+!/worte_bauen.py
+!/gt_2_rendern.py
+!/gt_4_wechsel.py
+!/bruckner_2_ausschneiden.py
+!/bruckner_3_rendern.py
+!/bruckner_4_pool.py
+!/bruckner_5_stueck.py
+!/bruckner_6_dynamik.py
+!/pfade.py
+!/pfade_beispiel.json
