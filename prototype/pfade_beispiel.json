@@ -1,6 +1,5 @@
 {
  "OMNIOMR": "/pfad/zu/musicorpus_v1.0/UFAL.OmniOMR",
- "POOL_MUSICORPUS": "/pfad/zu/pool_musicorpus.jsonl",
  "LMX_KUERZEL": "/pfad/zu/lmx_kuerzel.json",
  "POOLS": "/pfad/zum/ordner/mit/den/pools",
  "SCHRIFTEN": "/pfad/zum/ordner/mit/ttf-schriften",

@@ -2,7 +2,8 @@
 
     .venv/bin/python prototype/verovio_handwriting.py IN.musicxml OUTDIR [--seed N] [--writer W]
 
-Schreibt je Seite <stem>_hand_N.png, <stem>_print_N.svg, <stem>_check_N.jpg sowie
+W ist ein Schreiber aus MUSCIMA++ (ohne Angabe ein zufälliger) oder omni:BUCH für eine historische Hand; vom Namen des Buchs
+genügt der Anfang. Schreibt je Seite <stem>_hand_N.png, <stem>_print_N.svg, <stem>_check_N.jpg sowie
 <stem>_gt.musicxml: die Quelle ohne alles, was nicht gezeichnet wird.
 """
 import argparse
@@ -929,6 +930,12 @@ def main():
 
     assets = AssetRepository.default()
     repo = assets.resolve_bundle(MuscimaPPGlyphs).load_symbol_repository()
+    if (a.writer or "").startswith("omni:"):            # historische Hand: braucht den Zeichensatz aus zeichensatz_omniomr.py
+        from zeichensatz_omniomr import Zeichensatz
+        repo = Zeichensatz(repo)
+        buch = [b for b in repo.buecher if b.startswith(a.writer[5:])]
+        assert len(buch) == 1, f"Buch nicht eindeutig. Vorhanden: {repo.buecher}"
+        a.writer = "omni:" + buch[0]
     writer = a.writer or rng.choice(sorted(repo.get_all_styles()))
     dom = MzkPaperStyleDomain(assets, rng)
     dom.pick_style() if hasattr(dom, "pick_style") else None

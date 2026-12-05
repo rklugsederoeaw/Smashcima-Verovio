@@ -1,4 +1,5 @@
 """Zweiter Zeichensatz: historische Hände aus UFAL.OmniOMR (MusiCorpus v1.0), nur handschriftliche Seiten des Trainings-Splits.
+Braucht nur den Datensatz: seinen Ort als OMNIOMR in pfade_lokal.json oder als Umgebungsvariable angeben.
 
     .venv/bin/python prototype/zeichensatz_omniomr.py          -> out/zeichensatz_omniomr.pkl, out/varianz_omniomr.json
     .venv/bin/python prototype/zeichensatz_omniomr.py balken    -> nur die Balken im vorhandenen .pkl erneuern
@@ -22,7 +23,8 @@ from pfade import pfad
 
 OUT = Path(__file__).parent / "out"
 MC = pfad("OMNIOMR")
-POOL = pfad("POOL_MUSICORPUS")
+# Diese Trainingsseite fehlte in der Liste, aus der die Pools entstanden. Ohne sie enthält ein Neubau dieselben Zeichen wie der verwendete Zeichensatz.
+OHNE = {"dd8e642f-ff62-4b2a-b5a9-640fca0b3a52_a16d5506-7c0d-4057-86e9-0f75af120fc1"}
 SRC_SP, MM = 28.75, 300 / 25.4
 MITTE = {"noteheadBlack": "noteheadBlack", "noteheadHalf": "noteheadWhole", "noteheadWhole": "noteheadWhole", "cClef": "cClef",
          "augmentationDot": "augmentationDot", "articStaccatoAbove": "articStaccatoBelow", "articStaccatoBelow": "articStaccatoBelow",
@@ -254,11 +256,16 @@ def seite(sid):
     return sid, dict(G), stat, None
 
 
+def trainingsseiten():
+    """Handschriftliche Seiten des Trainings-Splits, den der Datensatz selbst mitliefert (kein Buch in mehreren Splits), sortiert."""
+    seiten = sorted(set(json.loads((MC / "splits.book-consistent.json").read_text())["train"]) - OHNE)
+    return [s for s in seiten if json.loads((MC / s / "metadata.json").read_text())["production"] == "handwritten"]
+
+
 def bauen():
     """Seiten in fester Reihenfolge: KAPUTT zählt die Zeichen eines Buchs in ihrer Reihenfolge, und der Renderer wählt nach Nummer."""
-    seiten = sorted({json.loads(z)["seite"] for z in open(POOL, encoding="utf-8") if '"omniomr"' in z and '"train"' in z})
-    hand = [s for s in seiten if json.loads((MC / s / "metadata.json").read_text())["production"] == "handwritten"]
-    print(len(seiten), "Trainingsseiten, davon handschriftlich", len(hand))
+    hand = trainingsseiten()
+    print("handschriftliche Trainingsseiten", len(hand))
     D, V, info = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(list)), {}
     with mp.Pool(6) as p:
         for sid, g, st, f in p.imap(seite, hand):
@@ -283,8 +290,7 @@ def bauen():
 def balken():
     """Nur die Balken im fertigen Zeichensatz erneuern. Alles andere bleibt, denn KAPUTT zählt die Zeichen in ihrer Reihenfolge."""
     D = pickle.loads((OUT / "zeichensatz_omniomr.pkl").read_bytes())
-    seiten = sorted({json.loads(z)["seite"] for z in open(POOL, encoding="utf-8") if '"omniomr"' in z and '"train"' in z})
-    hand = [s for s in seiten if json.loads((MC / s / "metadata.json").read_text())["production"] == "handwritten"]
+    hand = trainingsseiten()
     neu = defaultdict(lambda: defaultdict(list))
     with mp.Pool(10) as p:
         for sid, g, _, _ in p.imap(seite, hand):

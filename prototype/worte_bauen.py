@@ -6,7 +6,6 @@ bruckner_6_dynamik.py von Hand ausgewählt). Was keine Vorlage hat, kommt als fe
 Aufbau: {"wort": {Hand: {Wort: [Bild]}}, "buchstabe": {Hand: {Zeichen: [Bild]}}, "ersatz": {Schrift: {Wort: Bild}}, "zeichen": {...}}
 Ein Bild ist (PNG, Grundlinie als Anteil der Höhe), 28,75 px je Linienzwischenraum.
 """
-import json
 import multiprocessing as mp
 import pickle
 import re
@@ -21,7 +20,7 @@ import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 import worte as W  # noqa: E402
 from pfade import pfad  # noqa: E402
-from zeichensatz_omniomr import MC, POOL, SRC_SP  # noqa: E402
+from zeichensatz_omniomr import MC, SRC_SP, trainingsseiten  # noqa: E402
 
 OUT = Path(__file__).parent / "out"
 MPP = Path.home() / ".cache/smashcima/assets/MuscimaPP/v1.0/data/cropobjects_withstaff"
@@ -153,8 +152,7 @@ def worte_der_datei(f):
 
 def main():
     wort, buch = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(list))
-    seiten = sorted({json.loads(z)["seite"] for z in open(POOL, encoding="utf-8") if '"omniomr"' in z and '"train"' in z})
-    hand = [s for s in seiten if json.loads((MC / s / "metadata.json").read_text())["production"] == "handwritten"]
+    hand = trainingsseiten()
     with mp.Pool(6) as p:
         for h, w, b in [*p.map(muscima, sorted(MPP.glob("*.xml"))), *p.map(omni, hand)]:
             for t, g in w:
