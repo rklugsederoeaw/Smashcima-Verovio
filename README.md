@@ -75,15 +75,20 @@ The code, its comments and its identifiers are in German.
 
 The code is a working state, not a finished tool. It ran with Python 3.12, Verovio 6.4.1 and OpenCV 5.1.0. For installing Smashcima see the main project; in addition you need `pip install verovio==6.4.1`.
 
-The simplest call draws a MusicXML file page by page:
+The simplest call draws a MusicXML file page by page in the hand of a MUSCIMA++ writer. It needs nothing beyond Smashcima and Verovio; Smashcima downloads MUSCIMA++ and the paper textures on first use.
 
 ```bash
-.venv/bin/python prototype/verovio_handwriting.py IN.musicxml OUTDIR --seed 1
+# once: measure the writing habits of the MUSCIMA++ writers -> prototype/out/varianz_echt.json
+.venv/bin/python prototype/varianz_messen.py echt
+
+.venv/bin/python prototype/verovio_handwriting.py docs/assets/tutorial-1/lc5003150.musicxml OUTDIR --seed 1
 ```
 
-Before that, the templates in `prototype/out/` must exist. They are **not** part of this repository, because they contain cut-outs from manuscripts. On start, the renderer reads the measurement files `varianz_echt.json` (from `varianz_messen.py echt`) and `varianz_omniomr.json` (from `zeichensatz_omniomr.py`).
+For every page this writes the handwritten image (`*_hand_N.png`), Verovio's print (`*_print_N.svg`) and a check image with the noteheads marked (`*_check_N.jpg`), plus the filtered MusicXML that serves as ground truth (`*_gt.musicxml`).
 
-The repository contains no paths to datasets. Copy `prototype/pfade_beispiel.json` to `prototype/pfade_lokal.json` and enter your own locations, or set environment variables of the same names. Some scripts also expect lists and detection results from other projects that are not published.
+Everything beyond that needs material that is **not** part of this repository, because it consists of cut-outs from manuscripts or comes from other projects that are not published: the historical hands (UFAL.OmniOMR and a list of its training pages), Bruckner's hand (scans and detection results), the words, and the lists of systems that `gt_2_rendern.py` renders. These scripts are published as a reference for how the images were made; they have been run against our data, but you cannot run them as they are.
+
+The repository contains no paths to datasets. The scripts read them from `prototype/pfade_lokal.json`: copy `prototype/pfade_beispiel.json` to that name and enter your own locations, or set environment variables of the same names. The simplest call above needs none of them.
 
 ## Limits
 

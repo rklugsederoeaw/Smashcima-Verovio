@@ -165,7 +165,10 @@ class Hand:
         if Hand.DATEN is None:
             Hand.DATEN = {}
             for art, datei in (("mpp", "varianz_echt.json"), ("omni", "varianz_omniomr.json")):
-                d, alle = json.loads((Path(__file__).parent / "out" / datei).read_text()), {}
+                p = Path(__file__).parent / "out" / datei
+                if art == "omni" and not p.exists():      # historische Hände gibt es erst nach zeichensatz_omniomr.py
+                    continue
+                d, alle = json.loads(p.read_text()), {}
                 for w in d.values():
                     for k, v in w.items():
                         alle.setdefault(k, []).extend(v)

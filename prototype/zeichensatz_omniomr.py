@@ -255,12 +255,13 @@ def seite(sid):
 
 
 def bauen():
+    """Seiten in fester Reihenfolge: KAPUTT zählt die Zeichen eines Buchs in ihrer Reihenfolge, und der Renderer wählt nach Nummer."""
     seiten = sorted({json.loads(z)["seite"] for z in open(POOL, encoding="utf-8") if '"omniomr"' in z and '"train"' in z})
     hand = [s for s in seiten if json.loads((MC / s / "metadata.json").read_text())["production"] == "handwritten"]
     print(len(seiten), "Trainingsseiten, davon handschriftlich", len(hand))
     D, V, info = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(list)), {}
     with mp.Pool(6) as p:
-        for sid, g, st, f in p.imap_unordered(seite, hand):
+        for sid, g, st, f in p.imap(seite, hand):
             b = sid.split("_")[0]
             m = json.loads((MC / sid / "metadata.json").read_text())
             info.setdefault(b, dict(datum=m["date"], schreiber=m["scribal_data"], titel=m["title_description"], seiten=0))["seiten"] += 1
@@ -270,6 +271,7 @@ def bauen():
                 D[b][k] += v
             for k, v in st.items():
                 V[b][k] += v
+    OUT.mkdir(exist_ok=True)
     (OUT / "zeichensatz_omniomr.pkl").write_bytes(pickle.dumps({b: dict(g) for b, g in D.items()}))
     (OUT / "varianz_omniomr.json").write_text(json.dumps(V))
     (OUT / "zeichensatz_omniomr_info.json").write_text(json.dumps(info, ensure_ascii=False, indent=1))

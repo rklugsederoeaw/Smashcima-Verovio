@@ -134,12 +134,15 @@ def messen(O):
 
 
 def echt():
-    d = Path.home() / ".cache/smashcima/assets/MuscimaPP/v1.0/data/cropobjects_withstaff"
+    from smashcima.assets.AssetRepository import AssetRepository
+    from smashcima.assets.datasets.MuscimaPP import MuscimaPP
+    d = AssetRepository.default().resolve_bundle(MuscimaPP).cropobjects_directory      # lädt MUSCIMA++ beim ersten Mal
     je = defaultdict(lambda: defaultdict(list))
     with mp.Pool(6) as p:
         for w, m in p.imap_unordered(seite, sorted(d.glob("*.xml"))):
             for k, v in m.items():
                 je[w][k] += v
+    OUT.mkdir(exist_ok=True)
     (OUT / "varianz_echt.json").write_text(json.dumps(je))
 
 
